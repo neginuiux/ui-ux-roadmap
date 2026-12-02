@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رودمپ یادگیری طراحی UI و UX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --ux-color: #6366f1;
+      --ux-bg: #eef2ff;
+      --ux-border: #c7d2fe;
+
+      --ui-color: #0d9488;
+      --ui-bg: #f0fdfa;
+      --ui-border: #99f6e4;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 780px;
+    }
+
+    /* Roadmap Layout - Stacked Vertically */
+    .roadmap-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .track {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Collapsible Track Header */
+    .track-header {
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .track-header:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .track-header.ux {
+      background: var(--ux-bg);
+      border-color: var(--ux-border);
+    }
+
+    .track-header.ui {
+      background: var(--ui-bg);
+      border-color: var(--ui-border);
+    }
+
+    .track-header-content {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .track-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      width: fit-content;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .track-header.ux .track-badge { background: var(--ux-color); }
+    .track-header.ui .track-badge { background: var(--ui-color); }
+
+    .track-header h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .track-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .track-chevron-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .track-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text-muted);
+    }
+
+    .track-chevron {
+      width: 24px;
+      height: 24px;
+      color: var(--text-muted);
+      transition: transform 0.25s ease;
+    }
+
+    .track.track-collapsed .track-chevron {
+      transform: rotate(180deg);
+    }
+
+    .track-chapters {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .track.track-collapsed .track-chapters {
+      display: none;
+    }
+
+    /* Chapter Card */
+    .chapter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .chapter:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .chapter-head {
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .chapter-head-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .chapter-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .track-ux .chapter-num {
+      background: var(--ux-bg);
+      color: var(--ux-color);
+      border: 1px solid var(--ux-border);
+    }
+
+    .track-ui .chapter-num {
+      background: var(--ui-bg);
+      color: var(--ui-color);
+      border: 1px solid var(--ui-border);
+    }
+
+    .chapter-titles h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .chapter-en {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      font-weight: 500;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .chapter-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chapter-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .chevron {
+      width: 20px;
+      height: 20px;
+      color: var(--text-soft);
+      transition: transform 0.25s ease;
+    }
+
+    .chapter.collapsed .chevron {
+      transform: rotate(180deg);
+    }
+
+    .chapter-body {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chapter.collapsed .chapter-body {
+      display: none;
+    }
+
+    /* Subchapter Item */
+    .sub-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .sub-item:hover {
+      border-color: var(--border);
+      background: var(--bg);
+    }
+
+    .sub-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 9px;
+      flex-shrink: 0;
+    }
+
+    .track-ux .sub-dot { background: var(--ux-color); }
+    .track-ui .sub-dot { background: var(--ui-color); }
+
+    .sub-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sub-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Nested sub-list */
+    .nested-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+      padding-right: 12px;
+      border-right: 2px solid var(--border);
+    }
+
+    .track-ux .nested-list { border-right-color: var(--ux-border); }
+    .track-ui .nested-list { border-right-color: var(--ui-border); }
+
+    .nested-list li {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      position: relative;
+      padding-right: 14px;
+    }
+
+    .nested-list li::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 10px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>رودمپ یادگیری طراحی UI و UX</h1>
+      <p>
+        تفکیک‌شده به دو مسیر مستقل <strong>تجربه کاربری (UX)</strong> و <strong>رابط کاربری (UI)</strong> —
+        روی هر مسیر و سپس روی هر فصل کلیک کنید تا زیرفصل‌های آن باز شود.
+      </p>
+    </header>
+
+    <!-- Roadmap Stacked Tracks -->
+    <main class="roadmap-grid">
+      <!-- UX Track (Collapsed by default) -->
+      <section class="track track-ux track-collapsed" id="uxTrack">
+        <div class="track-header ux" id="uxTrackHeader" role="button" tabindex="0" aria-expanded="false">
+          <div class="track-header-content">
+            <h2>طراحی تجربه کاربری (User Experience)</h2>
+            <p>مبانی، پژوهش کاربر، معماری اطلاعات، وایرفریمینگ، طراحی تعامل، دسترس‌پذیری، تست کاربردپذیری و هوش مصنوعی</p>
+          </div>
+          <div class="track-chevron-wrap">
+            <span class="track-count">۷ فصل</span>
+            <svg class="track-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div id="uxChapters" class="track-chapters"></div>
+      </section>
+
+      <!-- UI Track (Collapsed by default) -->
+      <section class="track track-ui track-collapsed" id="uiTrack">
+        <div class="track-header ui" id="uiTrackHeader" role="button" tabindex="0" aria-expanded="false">
+          <div class="track-header-content">
+            <h2>طراحی رابط کاربری (User Interface)</h2>
+            <p>ابزار فیگما، طراحی بصری، چیدمان و عناصر UI، طراحی واکنش‌گرا، دیزاین سیستم، پروتوتایپ، دسترس‌پذیری، تحویل فنی و پورتفولیو</p>
+          </div>
+          <div class="track-chevron-wrap">
+            <span class="track-count">۹ فصل</span>
+            <svg class="track-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div id="uiChapters" class="track-chapters"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const ROADMAP_DATA = {
+      ux: [
+        {
+          title: "مبانی و آشنایی با دنیای UI/UX",
+          en: "UI/UX Foundations",
+          items: [
+            { title: "تفاوت UI و UX و نقش هرکدام در محصول" },
+            { title: "آشنایی با فرآیند طراحی محصول (Design Thinking و Double Diamond)" },
+            { title: "تفاوت طراحی محصول دیجیتال (وب‌سایت، وب‌اپلیکیشن، اپلیکیشن موبایل) با طراحی گرافیک سنتی" },
+            { title: "آشنایی با نقش‌های مرتبط (Product Designer، UX Researcher، UX Writer، Interaction Designer)" }
+          ]
+        },
+        {
+          title: "مبانی تجربه کاربری و پژوهش",
+          en: "UX Research",
+          items: [
+            { title: "شناخت مسئله و تعریف اهداف کسب‌وکار در کنار نیاز کاربر" },
+            { title: "روش‌های پژوهش کیفی و کمی (مصاحبه با کاربر، پرسش‌نامه، مشاهده)" },
+            { title: "تحلیل رقبا (Competitive Analysis)" },
+            { title: "ساخت پرسونا (User Persona) و نقشه همدلی (Empathy Map)" },
+            { title: "نقشه سفر کاربر (User Journey Map)" },
+            { title: "تعریف داستان کاربر (User Story) و چارچوب Jobs to be Done (JTBD)" }
+          ]
+        },
+        {
+          title: "معماری اطلاعات و جریان کاربری",
+          en: "IA & User Flows",
+          items: [
+            { title: "اصول معماری اطلاعات (Information Architecture)" },
+            { title: "مرتب‌سازی کارت‌ها (Card Sorting) و دسته‌بندی محتوا" },
+            { title: "طراحی نقشه سایت (Sitemap)" },
+            { title: "طراحی جریان کاربری (User Flow) و جریان وظیفه (Task Flow)" },
+            { title: "بررسی سناریوهای مختلف و حالات لبه (Edge Cases) مثل حالت خالی (Empty State) و خطاها" }
+          ]
+        },
+        {
+          title: "ایده‌پردازی و وایرفریمینگ",
+          en: "Ideation & Wireframing",
+          items: [
+            { title: "اسکچ زدن روی کاغذ (Sketching) و تکنیک‌های ایده‌پردازی (مثل Crazy 8s)" },
+            { title: "تفاوت Low-Fidelity و High-Fidelity Wireframe" },
+            { title: "تمرکز بر چیدمان، سلسله‌مراتب محتوا و عملکرد بدون درگیر شدن با رنگ و زیبایی" }
+          ]
+        },
+        {
+          title: "طراحی تعامل، کاربردپذیری و دسترس‌پذیری",
+          en: "IxD, Usability & Accessibility",
+          items: [
+            { title: "قوانین روانشناسی در UX (قانون فیتس، قانون هیک، قانون جیکوب، قانون میلر و...)" },
+            { title: "اصول ده‌گانه کاربردپذیری نیلسن (Nielsen's 10 Usability Heuristics)" },
+            { title: "طراحی واکنش‌گرا (Responsive Design) و رویکرد Mobile-First" },
+            { title: "اصول دسترس‌پذیری (Accessibility / WCAG): کنتراست رنگ‌ها، ناوبری با کیبورد، خوانایی برای کاربران کم‌بینا" },
+            { title: "آشنایی با مبانی UX Writing (نوشتن متن‌های واضح برای دکمه‌ها، پیام‌های خطا و راهنماها)" }
+          ]
+        },
+        {
+          title: "پروتوتایپینگ و تست کاربردپذیری",
+          en: "Prototyping & Usability Testing",
+          items: [
+            { title: "ساخت پروتوتایپ تعاملی (Interactive Prototype)" },
+            { title: "طراحی سناریو برای تست کاربردپذیری (Usability Testing)" },
+            { title: "اجرای تست با کاربران واقعی (Moderated و Unmoderated)" },
+            { title: "تحلیل بازخوردها، شناسایی نقاط ضعف و اصلاح طراحی (Iteration)" },
+            { title: "آشنایی با مفاهیم تست A/B و تحلیل داده‌های رفتاری (مثل Heatmap)" }
+          ]
+        },
+        {
+          title: "هوش مصنوعی و مسیر شغلی UX",
+          en: "AI in UX & Career Readiness",
+          items: [
+            { title: "به‌کارگیری هوش مصنوعی در پژوهش و تحلیل UX" },
+            { title: "ساخت پورتفولیو UX، نگارش Case Study و آمادگی مصاحبه" }
+          ]
+        }
+      ],
+      ui: [
+        {
+          title: "تسلط بر ابزارهای طراحی",
+          en: "Design Tools",
+          items: [
+            {
+              title: "یادگیری Figma (ابزار استاندارد بازار):",
+              sub: [
+                "کار با Frame، Shape و Vector و تفاوت Frame و Group",
+                "Auto Layout و Constraints (برای طراحی واکنش‌گرا)",
+                "Components، Variants و Properties",
+                "Styles و Variables (رنگ، تایپوگرافی، فاصله‌گذاری)",
+                "Prototype و Smart Animate"
+              ]
+            },
+            { title: "آشنایی با ابزارهای کمکی ایده‌پردازی و پژوهش (مثل FigJam یا Miro)" }
+          ]
+        },
+        {
+          title: "مبانی طراحی بصری و رابط کاربری",
+          en: "Visual & UI Design",
+          items: [
+            { title: "اصول طراحی بصری: سلسله‌مراتب بصری (Visual Hierarchy)، کنتراست، تعادل، هم‌ترازی (Alignment) و فضای منفی (Whitespace)" },
+            { title: "قوانین گشتالت (Gestalt Principles) در طراحی رابط کاربری" },
+            { title: "تئوری رنگ، ساخت پالت رنگی (Primary, Secondary, Neutral, Semantic) و روانشناسی رنگ‌ها" },
+            { title: "تایپوگرافی در وب و موبایل (انتخاب فونت فارسی و انگلیسی، مقیاس تایپوگرافی، خوانایی و فاصله خطوط)" },
+            { title: "طراحی حالت تاریک (Dark Mode)" }
+          ]
+        },
+        {
+          title: "چیدمان، شبکه‌بندی و عناصر رابط کاربری",
+          en: "Grids, Layouts & UI Elements",
+          items: [
+            { title: "سیستم شبکه‌بندی (Grid System)، ستون‌ها و سیستم فاصله‌گذاری (Spacing مثل 4pt/8pt Grid)" },
+            { title: "عناصر تعاملی پایه (Core UI Elements): طراحی دکمه‌ها، فرم‌ها، کارت‌ها، نوار ناوبری و مودال‌ها" },
+            { title: "الگوهای استاندارد رابط کاربری (UI Design Patterns) برای وب و نرم‌افزار" }
+          ]
+        },
+        {
+          title: "طراحی واکنش‌گرا و چندپلتفرمی",
+          en: "Responsive & Cross-Platform UI",
+          items: [
+            { title: "طراحی واکنش‌گرا (Responsive Layouts): نقاط شکست (Breakpoints) و رویکرد Mobile-First" },
+            { title: "تطبیق رابط کاربری برای اکوسیستم‌های موبایل و وب (iOS، Android و دسکتاپ وب)" },
+            { title: "بهینه‌سازی برای اهداف لمسی (Touch Targets) و محدودیت‌های صفحه موبایل" }
+          ]
+        },
+        {
+          title: "استانداردهای پلتفرم‌ها و دیزاین سیستم",
+          en: "Platform Guidelines & Design Systems",
+          items: [
+            {
+              title: "مطالعه راهنماهای رسمی طراحی:",
+              sub: [
+                "Material Design (گوگل / اندروید)",
+                "Human Interface Guidelines (اپل / iOS)"
+              ]
+            },
+            { title: "درک مفهوم دیزاین سیستم (Design System) و تفاوت آن با UI Kit و Style Guide" },
+            { title: "طراحی اتمیک (Atomic Design)" },
+            { title: "ساخت و مستندسازی کامپوننت‌های قابل استفاده مجدد و توکن‌های طراحی (Design Tokens)" }
+          ]
+        },
+        {
+          title: "پروتوتایپینگ پیشرفته و میکروتعامل‌ها (اختیاری)",
+          en: "Advanced Prototyping & Micro-interactions",
+          items: [
+            { title: "پروتوتایپینگ تعاملی و اتصال فریم‌ها با محرک‌های کاربری (On Click، While Hovering)" },
+            { title: "انتقال‌ها و انیمیشن‌های هوشمند (Transitions & Smart Animate)" },
+            { title: "طراحی میکروتعامل‌ها (Micro-interactions) و تغییرات وضعیت عناصر (State Changes)" }
+          ]
+        },
+        {
+          title: "دسترس‌پذیری بصری رابط کاربری",
+          en: "UI Accessibility (A11y)",
+          items: [
+            { title: "استانداردهای دسترس‌پذیری محتوای وب (WCAG)" },
+            { title: "کنترل کنتراست رنگ‌ها و سازگاری با صفحه‌خوان‌ها (Screen Readers)" },
+            { title: "طراحی حالت‌های فوکوس (Focus States) و ناوبری با کیبورد" }
+          ]
+        },
+        {
+          title: "همکاری با تیم فنی و تحویل طراحی",
+          en: "Developer Handoff",
+          items: [
+            { title: "مرتب‌سازی فایل‌ها، نام‌گذاری استاندارد لایه‌ها و مستندسازی برای برنامه‌نویسان" },
+            { title: "استفاده از Dev Mode در فیگما و تحویل صحیح Assets (آیکون‌ها و تصاویر)" },
+            { title: "کار در تیم‌های چابک (Agile/Scrum) و تعامل با مدیر محصول (PM) و توسعه‌دهندگان" }
+          ]
+        },
+        {
+          title: "ساخت پورتفولیو و ورود به بازار کار",
+          en: "Portfolio & Career Readiness",
+          items: [
+            { title: "انجام پروژه‌های تمرینی (بازطراحی اپلیکیشن‌های موجود و حل مسائل واقعی)" },
+            { title: "نحوه نگارش مطالعه موردی (Case Study): بیان مسئله، فرآیند پژوهش، تصمیمات طراحی و نتیجه نهایی" },
+            { title: "ساخت پورتفولیو آنلاین (در Behance، Dribbble یا وب‌سایت شخصی)" }
+          ]
+        }
+      ]
+    };
+
+    const uxChaptersEl = document.getElementById("uxChapters");
+    const uiChaptersEl = document.getElementById("uiChapters");
+    const uxTrackEl = document.getElementById("uxTrack");
+    const uiTrackEl = document.getElementById("uiTrack");
+    const uxTrackHeader = document.getElementById("uxTrackHeader");
+    const uiTrackHeader = document.getElementById("uiTrackHeader");
+
+    function toPersianNum(num) {
+      return String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function renderTrack(trackKey, containerEl) {
+      containerEl.innerHTML = "";
+      const chapters = ROADMAP_DATA[trackKey];
+
+      chapters.forEach((chapter, idx) => {
+        const card = document.createElement("article");
+        card.className = "chapter collapsed";
+
+        card.innerHTML = `
+          <div class="chapter-head" role="button" tabindex="0" aria-expanded="false">
+            <div class="chapter-head-main">
+              <div class="chapter-num">${toPersianNum(idx + 1)}</div>
+              <div class="chapter-titles">
+                <h3>فصل ${toPersianNum(idx + 1)}: ${chapter.title}</h3>
+                <span class="chapter-en">${chapter.en}</span>
+              </div>
+            </div>
+            <div class="chapter-meta">
+              <span class="chapter-count">${toPersianNum(chapter.items.length)} مبحث</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div class="chapter-body"></div>
+        `;
+
+        const head = card.querySelector(".chapter-head");
+        const toggle = () => {
+          const isCollapsed = card.classList.toggle("collapsed");
+          head.setAttribute("aria-expanded", String(!isCollapsed));
+        };
+
+        head.addEventListener("click", toggle);
+        head.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggle();
+          }
+        });
+
+        const body = card.querySelector(".chapter-body");
+        chapter.items.forEach(item => {
+          const el = document.createElement("div");
+          el.className = "sub-item";
+
+          const nestedHtml = item.sub
+            ? `<ul class="nested-list">${item.sub.map(s => `<li>${s}</li>`).join("")}</ul>`
+            : "";
+
+          el.innerHTML = `
+            <span class="sub-dot"></span>
+            <div class="sub-content">
+              <div class="sub-title">${item.title}</div>
+              ${nestedHtml}
+            </div>
+          `;
+          body.appendChild(el);
+        });
+
+        containerEl.appendChild(card);
+      });
+    }
+
+    function bindTrackToggle(trackEl, headerEl) {
+      const toggle = () => {
+        const isCollapsed = trackEl.classList.toggle("track-collapsed");
+        headerEl.setAttribute("aria-expanded", String(!isCollapsed));
+      };
+      headerEl.addEventListener("click", toggle);
+      headerEl.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      });
+    }
+
+    bindTrackToggle(uxTrackEl, uxTrackHeader);
+    bindTrackToggle(uiTrackEl, uiTrackHeader);
+
+    renderTrack("ux", uxChaptersEl);
+    renderTrack("ui", uiChaptersEl);
+  </script>
+</body>
+</html>
